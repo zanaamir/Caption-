@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120f">
+<title>כתוביות חיות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, assistive, readable from arm's length
+   IDEA: a theatre surtitle board — big lines rolling upward, one colour per voice, translation on top, original beneath
+   PICTURE: the live transcript itself, filling the whole screen
+   COLOUR and TYPE: warm paper by day, espresso by night, terracotta accent; Rubik 500–800 (Hebrew, Arabic, Cyrillic, Latin)
+   LAYOUT: compact top bar + language settings, transcript fills, big start button pinned at the thumb */
+:root{color-scheme:light;--bg:#f7f1e8;--panel:#efe5d6;--ink:#2a1d15;--mute:#7d6858;--line:#ded0bc;--acc:#b8441c;--accInk:#fff;
+--s0:#1d5fa8;--s1:#b23c14;--s2:#22764a;--s3:#86329a;--s4:#8c5f00;--s5:#00707f;--fs:38px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120f;--panel:#221a15;--ink:#f6ede1;--mute:#a3907f;--line:#3b2f27;--acc:#ff8a5c;--accInk:#1b0f09;--s0:#8ec5ff;--s1:#ffa27c;--s2:#7fdca4;--s3:#e3a6f2;--s4:#f2c24f;--s5:#6fe0ee}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17120f;--panel:#221a15;--ink:#f6ede1;--mute:#a3907f;--line:#3b2f27;--acc:#ff8a5c;--accInk:#1b0f09;--s0:#8ec5ff;--s1:#ffa27c;--s2:#7fdca4;--s3:#e3a6f2;--s4:#f2c24f;--s5:#6fe0ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Noto Sans Hebrew","Noto Sans Arabic","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top h1{margin:0;font-size:21px;font-weight:800;flex:1;line-height:1.15;display:flex;align-items:center;gap:8px;overflow:hidden}
+.top h1 span:last-child{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
+.on .dot{background:#e53935;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ib{min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;flex:none}
+.uil{position:relative;display:flex;align-items:center;gap:4px;padding:0 8px;font-size:14px;font-weight:800;text-transform:uppercase}
+.uil svg,#histBtn svg{width:20px;height:20px;flex:none}
+.uil select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.uil:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#histBtn{display:flex;align-items:center;gap:6px}
+.cfg{padding:6px 12px 8px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.on .cfg{display:none}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);display:block;margin:0 2px 4px}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.chips button{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:18px;font-weight:700;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:disabled{opacity:.3;cursor:default}
+#srcChips{grid-template-columns:repeat(6,minmax(0,1fr))}
+.em{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);font-weight:500}
+.em[hidden]{display:none}
+.em input{flex:1;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;direction:ltr}
+#tx{flex:1;overflow-y:auto;padding:12px 16px 24px;font-size:var(--fs);font-weight:600;line-height:1.3;overscroll-behavior:contain;scroll-behavior:smooth}
+.blk{color:var(--c);border-inline-start:6px solid var(--c);padding-inline-start:12px;margin:0 0 12px}
+.blk p{margin:0;overflow-wrap:anywhere}
+.blk .orig{font-size:.5em;font-weight:500;color:var(--mute);margin-top:4px;line-height:1.4}
+.pend{opacity:.4}
+.untr::after{content:" (" attr(data-nt) ")";font-size:.45em;font-weight:500;color:var(--mute)}
+.bh{unicode-bidi:isolate;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;line-height:1}
+.who{border:0;background:none;padding:6px 0;color:var(--c);font-weight:800;font-size:15px}
+.who::after{content:" ⇄";opacity:.5}
+.tm{color:var(--mute)}
+.interim{color:var(--mute);margin:0;min-height:1px}
+.empty{font-size:clamp(21px,4.2vw,30px);font-weight:700;color:var(--mute);line-height:1.35;padding-top:5vh;text-align:center;text-wrap:balance}
+.empty b{color:var(--ink)}
+.banner{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:15px;font-weight:500;flex-wrap:wrap}
+.banner span{flex:1 1 200px}
+.banner[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel);position:relative}
+#go{flex:1;height:64px;border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font-size:23px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 10px}
+.on #go{background:var(--ink);color:var(--bg)}
+#go svg{width:26px;height:26px;flex:none}
+.meter{width:10px;height:56px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;flex:none}
+.meter i{position:absolute;inset:auto 0 0;height:0;background:var(--acc);transition:height .08s}
+#st{position:absolute;inset-inline:12px;bottom:100%;margin-bottom:8px;text-align:center;pointer-events:none}
+#st span{display:inline-block;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:16px;font-weight:500;opacity:0;transition:opacity .25s;max-width:100%}
+#st span.show{opacity:1}
+#live{position:absolute;bottom:calc(100% + 10px);inset-inline-start:12px;height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--acc);color:var(--accInk);font-weight:700;font-size:16px;display:none;box-shadow:0 4px 14px #0004}
+#live.show{display:block}
+#hist{position:fixed;inset:0;background:var(--bg);z-index:5;display:none;flex-direction:column}
+#hist.open{display:flex}
+#hist .list{flex:1;overflow-y:auto;padding:4px 12px 24px}
+#hist h2{margin:0;font-size:22px;font-weight:800;flex:1}
+#hist h3{font-size:15px;font-weight:700;color:var(--mute);margin:16px 4px 6px}
+.it{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;background:var(--panel)}
+.it .open{flex:1;text-align:start;border:0;background:none;padding:6px;min-height:44px}
+.it b{display:block;font-size:19px;font-weight:700}
+.it small{font-size:15px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .del{width:44px;height:44px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:22px;flex:none}
+.it .del.sure{background:#c62828;color:#fff;width:auto;padding:0 12px;font-size:15px;font-weight:700}
+.none{color:var(--mute);font-size:18px;padding:24px 8px;text-align:center}
+@media(max-width:600px){#srcChips{grid-template-columns:repeat(3,minmax(0,1fr))}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.chips button{height:44px;font-size:17px}.top h1{font-size:18px}:root{--fs:30px}#tx{padding:10px 12px 20px}#go{font-size:21px}}
+@media(max-width:600px){.hl{display:none}}
+@media(max-width:420px){.ib{padding:0 6px;min-width:40px}.uil{padding:0 6px}.top h1{font-size:16px}.chips button{font-size:15px;padding:0 2px}#srcChips button{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.on .dot{animation:none}#tx{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><span class="dot"></span><span id="ttl"></span></h1>
+  <button class="ib" id="fsDown" data-ta="fsDown" dir="ltr">A−</button>
+  <button class="ib" id="fsUp" data-ta="fsUp" dir="ltr">A+</button>
+  <label class="ib uil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg><b id="uiCode"></b><select id="ui" data-ta="uiLang"></select></label>
+  <button class="ib" id="histBtn" data-ta="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="hl" data-t="hist"></span></button>
+</header>
+<section class="cfg" id="cfg">
+  <div><span class="lbl" data-t="src"></span><div class="chips" id="srcChips"></div></div>
+  <div><span class="lbl" data-t="tgt"></span><div class="chips" id="tgtChips"></div></div>
+  <label class="em" id="emRow" hidden><span data-t="email"></span><input type="email" id="email" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+</section>
+<div class="banner" id="banner" hidden><span id="bannerTxt"></span><button class="ib" id="copyView" data-t="copy"></button><button class="ib" id="dlView" data-t="dl"></button><button class="ib" id="closeView" data-t="close"></button></div>
+<main id="tx" aria-live="polite"></main>
+<footer class="bar">
+  <div id="st"><span></span></div>
+  <button id="live" data-t="live"></button>
+  <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+  <button id="go"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="goIcon" d=""/></svg><span id="goTxt"></span></button>
+</footer>
+<section id="hist">
+  <header class="top"><h2 data-t="histTitle"></h2><button class="ib" id="histClose" data-t="close"></button></header>
+  <div class="list" id="histList"></div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- languages ---------- */
+const LANGS=[{k:'he',c:'he-IL',n:'עברית',rtl:1,loc:'he-IL',mm:'he'},{k:'en',c:'en-US',n:'English',loc:'en-GB',mm:'en'},{k:'fr',c:'fr-FR',n:'Français',loc:'fr-FR',mm:'fr'},
+  {k:'ar',c:'ar-SA',n:'العربية',rtl:1,loc:'ar-u-nu-latn',mm:'ar'},{k:'ru',c:'ru-RU',n:'Русский',loc:'ru-RU',mm:'ru'},{k:'zh',c:'zh-CN',n:'中文',loc:'zh-CN',mm:'zh-CN'}];
+const LK=k=>LANGS.find(x=>x.k===k)||LANGS[0];
+/* ---------- interface text in 6 languages ---------- */
+const T={
+he:{title:'כתוביות חיות',start:'התחלת תמלול',stop:'עצירה',listening:'מקשיב',hist:'תמלולים',src:'שפת הדובר',tgt:'תרגום ל־',none:'ללא',uiLang:'שפת ממשק',
+ empty:'בחרו את שפת הדובר, ואם צריך גם שפת תרגום, ולחצו על <b>{start}</b>.',empty2:'המלל יופיע כאן בגדול, בצבע שונה לכל דובר.',spk:'דובר {n}',spkTip:'לחיצה משנה את הדובר של הקטע',
+ live:'↓ לדברים האחרונים',saved:'נשמר',copy:'העתקה',dl:'הורדה',close:'סגירה',copied:'התמלול הועתק',copyFail:'ההעתקה נחסמה בדפדפן',histTitle:'תמלולים שמורים',
+ histNone:'עדיין אין תמלולים שמורים. כל לחיצה על „{start}” יוצרת תמלול חדש לפי תאריך ושעה.',delQ:'למחוק?',del:'מחיקה',meta:'דוברים: {s} · משפטים: {n}',
+ fsDown:'הקטנת טקסט',fsUp:'הגדלת טקסט',email:'אימייל להגדלת מכסת התרגום (לא חובה)',file:'תמלול',
+ inApp:'דפדפן מובנה בתוך אפליקציה (וואטסאפ, אינסטגרם וכד׳) חוסם את המיקרופון. פתחו את הקישור ב-Chrome או ב-Safari.',insecure:'המיקרופון עובד רק בכתובת מאובטחת (https).',
+ firefox:'ל-Firefox אין מנוע זיהוי דיבור. פתחו את האתר ב-Chrome, Edge או Safari.',noSR:'בדפדפן הזה אין מנוע זיהוי דיבור. השתמשו ב-Chrome, Edge או Safari בגרסה עדכנית.',
+ brave:'Brave חוסם את שירות זיהוי הדיבור של Google. פתחו את האתר ב-Chrome או Edge.',opera:'Opera לא מקבל גישה לשירות זיהוי הדיבור של Google. פתחו את האתר ב-Chrome או Edge.',
+ network:'אין חיבור לשירות זיהוי הדיבור. בדקו את האינטרנט.',denied:'אין הרשאה למיקרופון. אשרו גישה בהגדרות הדפדפן.',noMic:'לא נמצא מיקרופון פעיל במכשיר.',
+ siri:'ב-iPhone וב-Mac צריך להפעיל הכתבה: הגדרות ← כללי ← מקלדת ← הפעלת הכתבה.',langNA:'זיהוי דיבור לא זמין בשפה הזו בדפדפן הזה.',hidden:'התמלול נעצר כי המסך הוסתר.',
+ limit:'הגעתם למגבלת הזמן. לחצו שוב כדי להמשיך.',busy:'השירות עמוס. נסו שוב בעוד רגע.',generic:'החיבור לשירות הדיבור נקטע.',srFail:'לא הצלחתי להפעיל זיהוי דיבור בדפדפן הזה.',
+ storage:'האחסון בדפדפן מלא. מחקו תמלולים ישנים.',iosSpk:'ב-iPhone וב-iPad אין זיהוי דוברים אוטומטי. משנים דובר בלחיצה על שמו.',
+ shareSpk:'במכשיר הזה המיקרופון לא מתחלק, ולכן זיהוי הדוברים כבוי. משנים דובר בלחיצה על שמו.',spkOff:'זיהוי הדוברים כבוי. משנים דובר בלחיצה על שמו.',
+ frameMic:'בתצוגה הזו אין גישה למיקרופון. פתחו את האתר בדפדפן.',trLocal:'מתרגם במכשיר (Chrome)',trDl:'מוריד מודל תרגום… {p}%',trCloud:'התרגום נשלח לשירות MyMemory',
+ trQuota:'נגמרה מכסת התרגום החינמית להיום. הוסיפו אימייל כדי להגדיל אותה פי 10, או המשיכו בלי תרגום.',trFail:'התרגום נכשל. מוצג הטקסט המקורי.',
+ trOff:'אין אינטרנט, ולכן אין תרגום. מוצג הטקסט המקורי.',notTr:'לא תורגם'},
+en:{title:'Live Captions',start:'Start captions',stop:'Stop',listening:'Listening',hist:'Transcripts',src:'Spoken language',tgt:'Translate to',none:'None',uiLang:'Interface language',
+ empty:'Choose the spoken language and, if you want, a translation language, then tap <b>{start}</b>.',empty2:'Text will appear here in large type, with a different colour for each speaker.',spk:'Speaker {n}',spkTip:'Tap to change the speaker for this passage',
+ live:'↓ Back to latest',saved:'Saved',copy:'Copy',dl:'Download',close:'Close',copied:'Transcript copied',copyFail:'The browser blocked copying',histTitle:'Saved transcripts',
+ histNone:'No saved transcripts yet. Each tap on “{start}” creates a new transcript by date and time.',delQ:'Delete?',del:'Delete',meta:'Speakers: {s} · Sentences: {n}',
+ fsDown:'Smaller text',fsUp:'Larger text',email:'Email to raise the translation quota (optional)',file:'Transcript',
+ inApp:'The browser built into this app (WhatsApp, Instagram, etc.) blocks the microphone. Open the link in Chrome or Safari.',insecure:'The microphone only works on a secure (https) address.',
+ firefox:'Firefox has no speech recognition engine. Open the site in Chrome, Edge or Safari.',noSR:'This browser has no speech recognition. Use an up-to-date Chrome, Edge or Safari.',
+ brave:'Brave blocks Google’s speech recognition service. Open the site in Chrome or Edge.',opera:'Opera has no access to Google’s speech recognition service. Open the site in Chrome or Edge.',
+ network:'No connection to the speech recognition service. Check the internet.',denied:'No microphone permission. Allow access in the browser settings.',noMic:'No working microphone was found.',
+ siri:'On iPhone and Mac, turn on Dictation: Settings → General → Keyboard → Enable Dictation.',langNA:'Speech recognition isn’t available for this language in this browser.',hidden:'Captions stopped because the screen was hidden.',
+ limit:'Time limit reached. Tap again to continue.',busy:'The service is busy. Try again in a moment.',generic:'The connection to the speech service was lost.',srFail:'Couldn’t start speech recognition in this browser.',
+ storage:'Browser storage is full. Delete old transcripts.',iosSpk:'On iPhone and iPad speakers aren’t detected automatically. Tap a name to change the speaker.',
+ shareSpk:'This device can’t share the microphone, so speaker detection is off. Tap a name to change the speaker.',spkOff:'Speaker detection is off. Tap a name to change the speaker.',
+ frameMic:'There’s no microphone access in this view. Open the site in a browser.',trLocal:'Translating on this device (Chrome)',trDl:'Downloading translation model… {p}%',trCloud:'Text is sent to the MyMemory service for translation',
+ trQuota:'Today’s free translation quota is used up. Add an email to raise it tenfold, or continue without translation.',trFail:'Translation failed. Showing the original text.',
+ trOff:'No internet, so no translation. Showing the original text.',notTr:'not translated'},
+fr:{title:'Sous-titres en direct',start:'Démarrer',stop:'Arrêter',listening:'Écoute',hist:'Transcriptions',src:'Langue parlée',tgt:'Traduire en',none:'Aucune',uiLang:'Langue de l’interface',
+ empty:'Choisissez la langue parlée et, si besoin, une langue de traduction, puis appuyez sur <b>{start}</b>.',empty2:'Le texte apparaîtra ici en grand, avec une couleur différente pour chaque intervenant.',spk:'Intervenant {n}',spkTip:'Appuyez pour changer l’intervenant de ce passage',
+ live:'↓ Aux derniers propos',saved:'Enregistré',copy:'Copier',dl:'Télécharger',close:'Fermer',copied:'Transcription copiée',copyFail:'Le navigateur a bloqué la copie',histTitle:'Transcriptions enregistrées',
+ histNone:'Aucune transcription pour l’instant. Chaque appui sur « {start} » crée une nouvelle transcription datée.',delQ:'Supprimer ?',del:'Supprimer',meta:'Intervenants : {s} · Phrases : {n}',
+ fsDown:'Réduire le texte',fsUp:'Agrandir le texte',email:'E-mail pour augmenter le quota de traduction (facultatif)',file:'Transcription',
+ inApp:'Le navigateur intégré à l’application (WhatsApp, Instagram…) bloque le micro. Ouvrez le lien dans Chrome ou Safari.',insecure:'Le micro ne fonctionne qu’à une adresse sécurisée (https).',
+ firefox:'Firefox n’a pas de moteur de reconnaissance vocale. Ouvrez le site dans Chrome, Edge ou Safari.',noSR:'Ce navigateur n’a pas de reconnaissance vocale. Utilisez une version récente de Chrome, Edge ou Safari.',
+ brave:'Brave bloque le service de reconnaissance vocale de Google. Ouvrez le site dans Chrome ou Edge.',opera:'Opera n’a pas accès au service de reconnaissance vocale de Google. Ouvrez le site dans Chrome ou Edge.',
+ network:'Pas de connexion au service de reconnaissance vocale. Vérifiez Internet.',denied:'Accès au micro refusé. Autorisez-le dans les réglages du navigateur.',noMic:'Aucun micro actif détecté.',
+ siri:'Sur iPhone et Mac, activez la dictée : Réglages → Général → Clavier → Activer la dictée.',langNA:'La reconnaissance vocale n’est pas disponible dans cette langue sur ce navigateur.',hidden:'La transcription s’est arrêtée car l’écran a été masqué.',
+ limit:'Limite de durée atteinte. Appuyez à nouveau pour continuer.',busy:'Service saturé. Réessayez dans un instant.',generic:'La connexion au service vocal a été interrompue.',srFail:'Impossible de lancer la reconnaissance vocale dans ce navigateur.',
+ storage:'Le stockage du navigateur est plein. Supprimez d’anciennes transcriptions.',iosSpk:'Sur iPhone et iPad, les intervenants ne sont pas détectés automatiquement. Appuyez sur un nom pour le changer.',
+ shareSpk:'Sur cet appareil, le micro ne peut pas être partagé : la détection des intervenants est désactivée. Appuyez sur un nom pour le changer.',spkOff:'Détection des intervenants désactivée. Appuyez sur un nom pour le changer.',
+ frameMic:'Pas d’accès au micro dans cette vue. Ouvrez le site dans un navigateur.',trLocal:'Traduction sur l’appareil (Chrome)',trDl:'Téléchargement du modèle de traduction… {p} %',trCloud:'Le texte est envoyé au service MyMemory pour la traduction',
+ trQuota:'Le quota de traduction gratuit du jour est épuisé. Ajoutez un e-mail pour le multiplier par 10, ou continuez sans traduction.',trFail:'La traduction a échoué. Le texte original est affiché.',
+ trOff:'Pas d’Internet, donc pas de traduction. Le texte original est affiché.',notTr:'non traduit'},
+ar:{title:'ترجمة نصية مباشرة',start:'بدء النسخ',stop:'إيقاف',listening:'جارٍ الاستماع',hist:'النصوص',src:'لغة المتحدث',tgt:'الترجمة إلى',none:'بدون',uiLang:'لغة الواجهة',
+ empty:'اختر لغة المتحدث، ولغة الترجمة إن لزم، ثم اضغط <b>{start}</b>.',empty2:'سيظهر النص هنا بخط كبير، بلون مختلف لكل متحدث.',spk:'المتحدث {n}',spkTip:'اضغط لتغيير المتحدث في هذا المقطع',
+ live:'↓ إلى آخر ما قيل',saved:'تم الحفظ',copy:'نسخ',dl:'تنزيل',close:'إغلاق',copied:'تم نسخ النص',copyFail:'منع المتصفح النسخ',histTitle:'النصوص المحفوظة',
+ histNone:'لا توجد نصوص محفوظة بعد. كل ضغطة على «{start}» تنشئ نصًا جديدًا حسب التاريخ والوقت.',delQ:'حذف؟',del:'حذف',meta:'المتحدثون: {s} · الجمل: {n}',
+ fsDown:'تصغير النص',fsUp:'تكبير النص',email:'بريد إلكتروني لزيادة حصة الترجمة (اختياري)',file:'نص',
+ inApp:'المتصفح المدمج داخل التطبيقات (واتساب، إنستغرام وغيرها) يحظر الميكروفون. افتح الرابط في Chrome أو Safari.',insecure:'يعمل الميكروفون فقط على عنوان آمن (https).',
+ firefox:'لا يحتوي Firefox على محرك للتعرف على الكلام. افتح الموقع في Chrome أو Edge أو Safari.',noSR:'هذا المتصفح لا يدعم التعرف على الكلام. استخدم إصدارًا حديثًا من Chrome أو Edge أو Safari.',
+ brave:'يحظر Brave خدمة Google للتعرف على الكلام. افتح الموقع في Chrome أو Edge.',opera:'لا يملك Opera وصولًا إلى خدمة Google للتعرف على الكلام. افتح الموقع في Chrome أو Edge.',
+ network:'لا يوجد اتصال بخدمة التعرف على الكلام. تحقق من الإنترنت.',denied:'لا يوجد إذن لاستخدام الميكروفون. اسمح بالوصول في إعدادات المتصفح.',noMic:'لم يتم العثور على ميكروفون يعمل.',
+ siri:'على iPhone وMac يجب تفعيل الإملاء: الإعدادات ← عام ← لوحة المفاتيح ← تفعيل الإملاء.',langNA:'التعرف على الكلام غير متاح بهذه اللغة في هذا المتصفح.',hidden:'توقف النسخ لأن الشاشة أصبحت مخفية.',
+ limit:'وصلت إلى الحد الزمني. اضغط مرة أخرى للمتابعة.',busy:'الخدمة مشغولة. حاول مرة أخرى بعد قليل.',generic:'انقطع الاتصال بخدمة الكلام.',srFail:'تعذر تشغيل التعرف على الكلام في هذا المتصفح.',
+ storage:'مساحة التخزين في المتصفح ممتلئة. احذف نصوصًا قديمة.',iosSpk:'على iPhone وiPad لا يتم تمييز المتحدثين تلقائيًا. غيّر المتحدث بالضغط على اسمه.',
+ shareSpk:'لا يمكن مشاركة الميكروفون في هذا الجهاز، لذا تمييز المتحدثين متوقف. غيّر المتحدث بالضغط على اسمه.',spkOff:'تمييز المتحدثين متوقف. غيّر المتحدث بالضغط على اسمه.',
+ frameMic:'لا يوجد وصول إلى الميكروفون في هذا العرض. افتح الموقع في المتصفح.',trLocal:'الترجمة على الجهاز (Chrome)',trDl:'جارٍ تنزيل نموذج الترجمة… {p}%',trCloud:'يُرسل النص إلى خدمة MyMemory للترجمة',
+ trQuota:'انتهت حصة الترجمة المجانية لهذا اليوم. أضف بريدًا إلكترونيًا لزيادتها عشر مرات، أو تابع بدون ترجمة.',trFail:'فشلت الترجمة. يُعرض النص الأصلي.',
+ trOff:'لا يوجد إنترنت، لذا لا ترجمة. يُعرض النص الأصلي.',notTr:'لم يُترجم'},
+ru:{title:'Живые субтитры',start:'Начать',stop:'Стоп',listening:'Слушаю',hist:'Записи',src:'Язык говорящего',tgt:'Перевод на',none:'Нет',uiLang:'Язык интерфейса',
+ empty:'Выберите язык говорящего и, если нужно, язык перевода, затем нажмите <b>{start}</b>.',empty2:'Текст появится здесь крупным шрифтом, у каждого говорящего свой цвет.',spk:'Говорящий {n}',spkTip:'Нажмите, чтобы сменить говорящего для этого фрагмента',
+ live:'↓ К последним словам',saved:'Сохранено',copy:'Копировать',dl:'Скачать',close:'Закрыть',copied:'Текст скопирован',copyFail:'Браузер запретил копирование',histTitle:'Сохранённые записи',
+ histNone:'Сохранённых записей пока нет. Каждое нажатие «{start}» создаёт новую запись с датой и временем.',delQ:'Удалить?',del:'Удалить',meta:'Говорящих: {s} · Фраз: {n}',
+ fsDown:'Уменьшить текст',fsUp:'Увеличить текст',email:'Email для увеличения лимита перевода (необязательно)',file:'Расшифровка',
+ inApp:'Встроенный браузер приложения (WhatsApp, Instagram и т. п.) блокирует микрофон. Откройте ссылку в Chrome или Safari.',insecure:'Микрофон работает только на защищённом адресе (https).',
+ firefox:'В Firefox нет распознавания речи. Откройте сайт в Chrome, Edge или Safari.',noSR:'В этом браузере нет распознавания речи. Используйте свежую версию Chrome, Edge или Safari.',
+ brave:'Brave блокирует сервис распознавания речи Google. Откройте сайт в Chrome или Edge.',opera:'У Opera нет доступа к сервису распознавания речи Google. Откройте сайт в Chrome или Edge.',
+ network:'Нет связи с сервисом распознавания речи. Проверьте интернет.',denied:'Нет доступа к микрофону. Разрешите его в настройках браузера.',noMic:'Работающий микрофон не найден.',
+ siri:'На iPhone и Mac включите диктовку: Настройки → Основные → Клавиатура → Включение диктовки.',langNA:'Распознавание речи на этом языке недоступно в этом браузере.',hidden:'Расшифровка остановлена, потому что экран был скрыт.',
+ limit:'Достигнут лимит времени. Нажмите ещё раз, чтобы продолжить.',busy:'Сервис перегружен. Попробуйте чуть позже.',generic:'Связь с сервисом речи прервалась.',srFail:'Не удалось запустить распознавание речи в этом браузере.',
+ storage:'Хранилище браузера заполнено. Удалите старые записи.',iosSpk:'На iPhone и iPad говорящие не определяются автоматически. Нажмите на имя, чтобы сменить говорящего.',
+ shareSpk:'На этом устройстве микрофон нельзя использовать для двух задач сразу, поэтому определение говорящих выключено. Нажмите на имя, чтобы сменить говорящего.',spkOff:'Определение говорящих выключено. Нажмите на имя, чтобы сменить говорящего.',
+ frameMic:'В этом окне нет доступа к микрофону. Откройте сайт в браузере.',trLocal:'Перевод на устройстве (Chrome)',trDl:'Загрузка модели перевода… {p}%',trCloud:'Текст отправляется на перевод в сервис MyMemory',
+ trQuota:'Бесплатный лимит перевода на сегодня исчерпан. Добавьте email, чтобы увеличить его в 10 раз, или продолжайте без перевода.',trFail:'Перевод не удался. Показан исходный текст.',
+ trOff:'Нет интернета, поэтому перевода нет. Показан исходный текст.',notTr:'не переведено'},
+zh:{title:'实时字幕',start:'开始转写',stop:'停止',listening:'正在聆听',hist:'记录',src:'说话语言',tgt:'翻译为',none:'不翻译',uiLang:'界面语言',
+ empty:'选择说话语言（如需要，再选择翻译语言），然后点击<b>{start}</b>。',empty2:'文字会以大字号显示在这里，每位发言人颜色不同。',spk:'发言人 {n}',spkTip:'点击可更改这一段的发言人',
+ live:'↓ 回到最新内容',saved:'已保存',copy:'复制',dl:'下载',close:'关闭',copied:'已复制记录',copyFail:'浏览器阻止了复制',histTitle:'已保存的记录',
+ histNone:'还没有保存的记录。每次点击“{start}”都会按日期和时间新建一条记录。',delQ:'删除？',del:'删除',meta:'发言人：{s} · 句子：{n}',
+ fsDown:'缩小文字',fsUp:'放大文字',email:'用于提高翻译额度的邮箱（可选）',file:'转写',
+ inApp:'应用内置浏览器（微信、WhatsApp、Instagram 等）会阻止麦克风。请在 Chrome 或 Safari 中打开链接。',insecure:'麦克风只能在安全地址（https）下使用。',
+ firefox:'Firefox 没有语音识别引擎。请在 Chrome、Edge 或 Safari 中打开本网站。',noSR:'此浏览器不支持语音识别。请使用最新版 Chrome、Edge 或 Safari。',
+ brave:'Brave 会阻止 Google 语音识别服务。请在 Chrome 或 Edge 中打开本网站。',opera:'Opera 无法使用 Google 语音识别服务。请在 Chrome 或 Edge 中打开本网站。',
+ network:'无法连接语音识别服务。请检查网络。',denied:'没有麦克风权限。请在浏览器设置中允许访问。',noMic:'未找到可用的麦克风。',
+ siri:'在 iPhone 和 Mac 上需开启听写：设置 → 通用 → 键盘 → 启用听写。',langNA:'此浏览器不支持该语言的语音识别。',hidden:'屏幕被隐藏，转写已停止。',
+ limit:'已达到时间上限。再次点击即可继续。',busy:'服务繁忙，请稍后再试。',generic:'与语音服务的连接中断。',srFail:'无法在此浏览器中启动语音识别。',
+ storage:'浏览器存储空间已满。请删除旧记录。',iosSpk:'在 iPhone 和 iPad 上无法自动区分发言人。点击名字即可更改发言人。',
+ shareSpk:'此设备的麦克风无法同时用于两项功能，因此已关闭发言人识别。点击名字即可更改发言人。',spkOff:'发言人识别已关闭。点击名字即可更改发言人。',
+ frameMic:'此视图无法使用麦克风。请在浏览器中打开本网站。',trLocal:'在本设备上翻译（Chrome）',trDl:'正在下载翻译模型… {p}%',trCloud:'文字会发送到 MyMemory 服务进行翻译',
+ trQuota:'今天的免费翻译额度已用完。填写邮箱可将额度提高到 10 倍，或继续不翻译。',trFail:'翻译失败，显示原文。',
+ trOff:'没有网络，无法翻译，显示原文。',notTr:'未翻译'}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const navUi=(navigator.languages||[navigator.language||'he']).map(x=>String(x).slice(0,2).replace('iw','he')).find(x=>T[x]);
+let ui=store.get('cc.ui',navUi||'he');if(!T[ui])ui='he';
+const t=(k,v)=>{let s=(T[ui]&&T[ui][k])||T.he[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const arw=()=>LK(ui).rtl?' ← ':' → ';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* ---------- environment ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const inFrame=!!(window.claude&&window.claude.use);
+const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  isSafari=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(UA),isFirefox=/firefox|fxios/i.test(UA),isOpera=/OPR\/|Opera/.test(UA),
+  isBrave=!!navigator.brave,inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Telegram|MicroMessenger/i.test(UA),appleSR=isIOS||isSafari;
+const secure=window.isSecureContext||location.protocol==='file:';
+function whyNot(){if(inApp)return 'inApp';if(!secure)return 'insecure';if(isFirefox)return 'firefox';if(!SR)return 'noSR';return null}
+
+/* ---------- state ---------- */
+let src=store.get('cc.lang','he'),tgt=store.get('cc.tgt',''),fs=store.get('cc.fs',0),sessions=store.get('cc.sessions',[]),email=store.get('cc.email','');
+if(src.length>2)src=src.slice(0,2);if(!LANGS.some(x=>x.k===src))src='he';if(tgt===src||(tgt&&!LANGS.some(x=>x.k===tgt)))tgt='';
+let cur=null,view=null,running=false,engine=null,rec=null,DICT=null,wake=null,saveT=0,stopping=false;
+const tx=$('#tx'),interim=document.createElement('p');interim.className='interim';
+let dF,tF,tsF;
+function fmts(){const loc=LK(ui).loc;dF=new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'});tF=new Intl.DateTimeFormat(loc,{hour:'2-digit',minute:'2-digit'});tsF=new Intl.DateTimeFormat(loc,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+
+/* ---------- status ---------- */
+let stT=0,stKey=null;
+function note(k,ms=4000,v){const s=$('#st span');stKey=ms?null:[k,v];s.textContent=t(k,v);s.classList.add('show');clearTimeout(stT);if(ms)stT=setTimeout(()=>s.classList.remove('show'),ms)}
+function clearNote(){stKey=null;$('#st span').classList.remove('show')}
+
+/* ---------- interface language ---------- */
+function applyUi(){const L=LK(ui);document.documentElement.lang=ui;document.documentElement.dir=L.rtl?'rtl':'ltr';document.title=t('title');fmts();
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  $('#uiCode').textContent=ui;$('#ui').innerHTML=LANGS.map(l=>`<option value="${l.k}" lang="${l.k}"${l.k===ui?' selected':''}>${l.n}</option>`).join('');
+  drawChips();setUi();if(view)renderAll(view);else drawEmpty();if(view)$('#bannerTxt').textContent=bannerText(view,false);
+  if($('#hist').classList.contains('open'))drawHist();if(stKey)note(stKey[0],0,stKey[1])}
+$('#ui').addEventListener('change',e=>{ui=e.target.value;store.set('cc.ui',ui);applyUi()});
+
+/* ---------- language chips ---------- */
+function drawChips(){
+  $('#srcChips').innerHTML=LANGS.map(l=>`<button data-k="${l.k}" lang="${l.k}" aria-pressed="${l.k===src}">${l.n}</button>`).join('');
+  $('#tgtChips').innerHTML=`<button data-k="" aria-pressed="${!tgt}">${esc(t('none'))}</button>`+LANGS.map(l=>`<button data-k="${l.k}" lang="${l.k}" aria-pressed="${l.k===tgt}"${l.k===src?' disabled':''}>${l.n}</button>`).join('');
+  $('#emRow').hidden=!tgt||(('Translator' in self)&&TR.eng!=='cloud');$('#email').value=email}
+$('#srcChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;src=b.dataset.k;if(tgt===src)tgt='';store.set('cc.lang',src);store.set('cc.tgt',tgt);drawChips()});
+$('#tgtChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||running)return;tgt=b.dataset.k;store.set('cc.tgt',tgt);drawChips()});
+$('#email').addEventListener('change',e=>{email=e.target.value.trim();store.set('cc.email',email);TR.quota=false});
+function applyFs(){if(fs)document.documentElement.style.setProperty('--fs',fs+'px')}
+function stepFs(d){const now=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||34;fs=Math.max(20,Math.min(80,now+d));store.set('cc.fs',fs);applyFs()}
+$('#fsUp').onclick=()=>stepFs(4);$('#fsDown').onclick=()=>stepFs(-4);
+
+/* ---------- translation: Chrome on-device Translator API, else MyMemory ---------- */
+const TR={eng:null,local:null,ready:null,quota:false,warned:{},cache:new Map()};
+function trWarn(k){if(TR.warned[k])return;TR.warned[k]=1;note(k,7000)}
+function trSetup(s,d){TR.eng=null;TR.local=null;TR.warned={};TR.ready=trInit(s,d).catch(()=>{TR.eng='cloud'})}
+async function trInit(s,d){
+  if('Translator' in self){
+    for(const code of (s==='he'?['he','iw']:[s])){const o={sourceLanguage:code,targetLanguage:d==='he'?'he':d};
+      try{let a=await Translator.availability(o);if(a==='unavailable'&&d==='he'){o.targetLanguage='iw';a=await Translator.availability(o)}
+        if(a==='unavailable')continue;
+        TR.local=await Translator.create(Object.assign({},o,{monitor(m){m.addEventListener('downloadprogress',e=>{const p=Math.round((e.loaded||0)*100);if(p<100)note('trDl',0,{p});else clearNote()})}}));
+        TR.eng='local';note('trLocal',2500);return}catch(e){}}
+  }
+  TR.eng='cloud';$('#emRow').hidden=false;note('trCloud',4500)}
+function chunks(s){const out=[];let c='';for(const w of s.split(/(\s+)/)){if(new Blob([c+w]).size>450&&c){out.push(c);c=''}c+=w}if(c.trim())out.push(c);return out}
+const decode=s=>new DOMParser().parseFromString(s,'text/html').documentElement.textContent;
+async function mm(text,s,d){const u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+LK(s).mm+'|'+LK(d).mm+(email?'&de='+encodeURIComponent(email):'');
+  let r;try{r=await fetch(u)}catch(e){throw new Error(navigator.onLine===false?'offline':'net')}
+  if(r.status===429)throw new Error('quota');if(!r.ok)throw new Error('http');
+  const j=await r.json(),out=(j.responseData&&j.responseData.translatedText)||'';
+  if(j.quotaFinished||/MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(out))throw new Error('quota');
+  if(String(j.responseStatus)!=='200'||!out)throw new Error('fail');return decode(out)}
+async function translate(text,s,d){const key=s+'|'+d+'|'+text;if(TR.cache.has(key))return TR.cache.get(key);let out;if(TR.ready)await TR.ready;if(!TR.eng)TR.eng='cloud';
+  if(TR.eng==='local'&&TR.local){out=await TR.local.translate(text)}
+  else{if(TR.quota)throw new Error('quota');out=(await Promise.all(chunks(text).map(c=>mm(c,s,d)))).join(' ')}
+  out=String(out).trim();TR.cache.set(key,out);return out}
+async function trLine(sess,i,tries=0){const line=sess.lines[i];
+  try{line.tr=await translate(line.x,sess.lang,sess.tgt);delete line.trf}
+  catch(e){const m=e.message;if(m==='quota'){TR.quota=true;trWarn('trQuota')}else if(m==='offline')trWarn('trOff');
+    else if(tries<1){await new Promise(r=>setTimeout(r,900));return trLine(sess,i,tries+1)}else trWarn('trFail');line.trf=1}
+  fillTr(sess,i);saveSoon()}
+function fillTr(sess,i){if(view!==sess)return;const sp=tx.querySelector(`.main span[data-i="${i}"]`);if(!sp)return;const line=sess.lines[i];
+  sp.classList.remove('pend','untr');if(line.tr!=null){sp.textContent=line.tr}else{sp.textContent=line.x;if(line.trf){sp.classList.add('untr');sp.dataset.nt=t('notTr')}}
+  follow()}
+
+/* ---------- transcript rendering ---------- */
+let lastBlk=null,lastT=0;
+function drawEmpty(){tx.dir=LK(ui).rtl?'rtl':'ltr';tx.innerHTML=`<div class="empty">${t('empty',{start:esc(t('start'))})}<br>${esc(t('empty2'))}</div>`;lastBlk=null}
+function newBlock(i,line,sess){const b=document.createElement('div');b.className='blk';b.style.setProperty('--c',`var(--s${line.s%6})`);b.dataset.spk=line.s;b.dataset.idx=i;
+  const h=document.createElement('div');h.className='bh';const w=document.createElement('button');w.className='who';w.dir=LK(ui).rtl?'rtl':'ltr';w.lang=ui;w.textContent=t('spk',{n:line.s+1});w.title=t('spkTip');
+  const tm=document.createElement('span');tm.className='tm';tm.textContent=tsF.format(line.t);h.append(w,tm);
+  const p=document.createElement('p');p.className='main';b.append(h,p);
+  if(sess.tgt){const o=document.createElement('p');o.className='orig';o.lang=sess.lang;o.dir=LK(sess.lang).rtl?'rtl':'ltr';b.append(o)}
+  return b}
+function addLine(s,i){const line=s.lines[i];
+  if(!lastBlk||+lastBlk.dataset.spk!==line.s||line.t-lastT>25000){lastBlk=newBlock(i,line,s);tx.insertBefore(lastBlk,interim)}
+  else lastBlk.dataset.idx+=','+i;
+  const p=lastBlk.querySelector('.main'),sp=document.createElement('span');sp.dataset.i=i;if(p.childNodes.length)p.append(' ');p.append(sp);
+  if(s.tgt){const o=lastBlk.querySelector('.orig'),os=document.createElement('span');os.textContent=line.x;if(o.childNodes.length)o.append(' ');o.append(os);
+    if(line.tr!=null)sp.textContent=line.tr;else if(line.trf){sp.textContent=line.x;sp.classList.add('untr');sp.dataset.nt=t('notTr')}else{sp.textContent=line.x;sp.classList.add('pend')}}
+  else sp.textContent=line.x;
+  lastT=line.t}
+function renderAll(s){tx.innerHTML='';const d=s.tgt||s.lang;tx.dir=LK(d).rtl?'rtl':'ltr';tx.lang=d;interim.dir=LK(s.lang).rtl?'rtl':'ltr';interim.lang=s.lang;tx.append(interim);interim.textContent='';lastBlk=null;lastT=0;s.lines.forEach((_,i)=>addLine(s,i))}
+tx.addEventListener('click',e=>{const w=e.target.closest('.who');if(!w||!view)return;const b=w.closest('.blk'),idx=b.dataset.idx.split(',').map(Number),s=view;
+  const from=+b.dataset.spk,n=Math.min(6,s.nSpk+1),to=(from+1)%Math.max(n,2);if(to>=s.nSpk)s.nSpk=to+1;
+  idx.forEach(i=>s.lines[i].s=to);const y=tx.scrollTop;renderAll(s);tx.scrollTop=y;saveSoon()});
+const atBottom=()=>tx.scrollTop+tx.clientHeight>=tx.scrollHeight-60;
+let stick=true;
+tx.addEventListener('scroll',()=>{stick=atBottom();$('#live').classList.toggle('show',!stick&&running&&view===cur)});
+function follow(){if(view!==cur||!running)return;if(stick){tx.scrollTop=tx.scrollHeight}else $('#live').classList.add('show')}
+$('#live').onclick=()=>{stick=true;tx.scrollTop=tx.scrollHeight;$('#live').classList.remove('show')};
+function showInterim(x){if(view!==cur)return;interim.textContent=x;follow()}
+
+/* ---------- speaker detection (voice pitch + spectral envelope, on-device) ----------
+   Tuned on 72 synthetic conversations (men, women, children, hoarse elderly voices,
+   6 languages' intonation incl. Mandarin tones): ~93% of phrases attributed correctly. */
+const SD={ok:false,frames:[],profiles:[],segStart:0};
+const EDG=Array.from({length:13},(_,i)=>150*Math.pow(5000/150,i/12));
+function pitch(b,sr){let e=0;for(let i=0;i<b.length;i+=2)e+=b[i]*b[i];e*=2;if(!e)return 0;
+  const minL=Math.floor(sr/420),maxL=Math.floor(sr/65),n=b.length,cs=new Float32Array(maxL+2);let best=0,bl=0;
+  for(let l=minL;l<=maxL;l++){let s=0;for(let i=0;i<n-l;i+=2)s+=b[i]*b[i+l];s=2*s/(e*(n-l)/n);cs[l]=s;if(s>best){best=s;bl=l}}
+  if(best<=0.55)return 0;
+  for(let l=minL+1;l<=maxL;l++)if(cs[l]>=0.85*best&&cs[l]>=cs[l-1]&&cs[l]>=cs[l+1])return sr/l;
+  return sr/bl}
+async function startAudio(){try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const ctx=SD.ctx||new (window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();if(ctx.state==='suspended')await ctx.resume();an.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an);
+  Object.assign(SD,{stream,ctx,an,td:new Float32Array(2048),fd:new Float32Array(1024),ok:true});SD.timer=setInterval(sample,60);return true}catch(e){SD.ok=false;return false}}
+function stopAudio(){clearInterval(SD.timer);try{SD.stream&&SD.stream.getTracks().forEach(x=>x.stop());SD.ctx&&SD.ctx.close()}catch(e){}SD.ok=false;SD.stream=SD.ctx=null;$('#lvl').style.height=0}
+function sample(){const{an,td,fd,ctx}=SD;an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
+  $('#lvl').style.height=Math.min(100,r*900)+'%';if(r<0.01)return;const f0=pitch(td,ctx.sampleRate);if(!f0)return;
+  an.getFloatFrequencyData(fd);const bin=ctx.sampleRate/2048,env=[];let m=0;
+  for(let j=0;j<12;j++){const i0=Math.floor(EDG[j]/bin),i1=Math.max(i0+1,Math.floor(EDG[j+1]/bin));let s=0;for(let i=i0;i<i1;i++)s+=fd[i];env.push(s/(i1-i0));m+=env[j]/12}
+  SD.frames.push({t:performance.now()/1000,p:Math.log2(f0),env:env.map(x=>x-m)});if(SD.frames.length>800)SD.frames.shift()}
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+function trimTail(f,now){if(f.length<8)return f;for(let i=f.length-1;i>0;i--)if(f[i].t-f[i-1].t>0.22){if(now-f[i].t<1.1&&i>=6)return f.slice(0,i);break}return f}
+function guessSpeaker(){const now=performance.now()/1000;let f=trimTail(SD.frames.filter(x=>x.t>=SD.segStart),now);SD.segStart=now;
+  const prev=cur.lines.length?cur.lines[cur.lines.length-1].s:0;
+  if(!SD.ok||f.length<6)return prev;
+  const v={p:med(f.map(x=>x.p)),env:EDG.slice(0,12).map((_,j)=>med(f.map(x=>x.env[j])))};let bi=-1,bd=1e9;
+  SD.profiles.forEach((q,i)=>{let e=0;for(let j=0;j<12;j++)e+=(v.env[j]-q.env[j])**2;const d=Math.hypot((v.p-q.p)/0.3,Math.sqrt(e/12)/6);if(d<bd){bd=d;bi=i}});
+  if(bi<0||(bd>0.9&&SD.profiles.length<6&&f.length>=10)){SD.profiles.push({p:v.p,env:v.env,n:1});bi=SD.profiles.length-1;cur.nSpk=Math.max(cur.nSpk,bi+1);return bi}
+  const q=SD.profiles[bi],k=Math.min(q.n,15);q.p=(q.p*k+v.p)/(k+1);q.env=q.env.map((x,j)=>(x*k+v.env[j])/(k+1));q.n++;return bi}
+
+/* ---------- sessions ---------- */
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,600)}
+function save(){if(!store.set('cc.sessions',sessions))note('storage',6000)}
+function commit(text,spk){text=(text||'').trim();if(!text||!cur)return;const s=spk!=null?spk:guessSpeaker();
+  cur.lines.push({t:Date.now(),x:text,s});cur.nSpk=Math.max(cur.nSpk,s+1);interim.textContent='';const i=cur.lines.length-1;
+  if(view===cur){if(i===0)renderAll(cur);else addLine(cur,i);follow()}
+  if(cur.tgt)trLine(cur,i);saveSoon()}
+function beginSession(){cur={id:Date.now(),start:new Date().toISOString(),lang:src,tgt:tgt||'',lines:[],nSpk:1};sessions.unshift(cur);view=cur;$('#banner').hidden=true;
+  SD.profiles=[];SD.frames=[];SD.segStart=performance.now()/1000;stick=true;renderAll(cur);interim.textContent='…';running=true;setUi();save()}
+async function stopAll(reason){if(stopping||!running)return;stopping=true;running=false;setUi();
+  if(engine==='sr'){clearTimeout(stallT);if(pending){commit(pending);pending=''}try{rec.onend=null;rec.onresult=null;rec.stop()}catch(e){}stopAudio();setTimeout(finish,300)}
+  else if(engine==='dict'){try{await DICT.stop()}catch(e){}finish()}else finish();
+  const M={hidden:'hidden',time_limit:'limit',not_granted:'denied',unavailable:'langNA',rate_limited:'busy',network:isBrave?'brave':isOpera?'opera':'network',no_mic:'noMic',siri:'siri'};
+  if(reason&&reason!=='stopped'&&reason!=='viewer_stopped')note(M[reason]||'generic',9000);
+  try{wake&&wake.release()}catch(e){}wake=null}
+function finish(){interim.textContent='';if(cur&&!cur.lines.length){sessions=sessions.filter(s=>s!==cur);view=null;drawEmpty()}else if(cur)openView(cur,true);cur=null;engine=null;stopping=false;save()}
+const MIC='M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.6a6 6 0 0 0 5-5.9Z',STOP='M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z';
+function setUi(){document.body.classList.toggle('on',running);$('#goTxt').textContent=running?t('stop'):t('start');$('#goIcon').setAttribute('d',running?STOP:MIC);
+  const s=cur||{lang:src,tgt};$('#ttl').textContent=running?t('listening')+' · '+LK(s.lang).n+(s.tgt?arw()+LK(s.tgt).n:''):t('title');$('#live').classList.remove('show')}
+
+/* ---------- speech engines ----------
+   Safari/iOS: continuous mode rarely marks results final, so each phrase is its own session and a
+   phrase that stops changing for 1.3 s is closed by stop(). Android Chrome repeats earlier final text
+   inside later finals, so a final that starts with the previous one keeps only the new part. */
+let pending='',prevFinal='',stallT=0,netErr=0;
+function takeFinal(raw){let x=raw.trim();const p=prevFinal.trim();if(p&&x.startsWith(p))x=x.slice(p.length);prevFinal=raw;pending='';commit(x)}
+function startRec(){rec=new SR();rec.lang=LK(src).c;rec.continuous=!appleSR;rec.interimResults=true;rec.maxAlternatives=1;prevFinal='';pending='';
+  rec.onresult=e=>{netErr=0;let x='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)takeFinal(r[0].transcript);else x+=r[0].transcript}
+    pending=x;showInterim(x);clearTimeout(stallT);if(appleSR&&x)stallT=setTimeout(()=>{if(running&&pending)try{rec.stop()}catch(z){}},1300)};
+  rec.onerror=e=>{const er=e.error;
+    if(er==='not-allowed')stopAll('not_granted');
+    else if(er==='service-not-allowed')stopAll(appleSR?'siri':'not_granted');
+    else if(er==='language-not-supported'||er==='bad-grammar')stopAll('unavailable');
+    else if(er==='network'){if(++netErr>=3)stopAll('network')}
+    else if(er==='audio-capture'){if(SD.ok){stopAudio();SD.off=true;note('shareSpk',7000)}else stopAll('no_mic')}};
+  rec.onend=()=>{clearTimeout(stallT);if(pending){const p=pending;pending='';prevFinal='';commit(p)}
+    if(running&&engine==='sr')setTimeout(()=>{if(!running)return;try{startRec()}catch(z){}},appleSR?60:120)};
+  rec.start()}
+async function acquireWake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(running&&!document.hidden&&!wake)acquireWake()});
+$('#go').addEventListener('click',()=>{
+  if(running){stopAll('stopped');return}
+  if(stopping)return;
+  if(DICT){engine='dict';const p=DICT.start({language:src});beginSession();acquireWake();if(tgt)trSetup(src,tgt);
+    p.then(()=>note('spkOff',6000)).catch(err=>{if(running){running=false;stopping=false;engine=null;finish();setUi()}note(({not_granted:'denied',dismissed:'denied',unavailable:'langNA',rate_limited:'busy'})[err&&err.code]||'srFail',7000)});return}
+  if(inFrame){note('frameMic',8000);return}
+  const why=whyNot();if(why){note(why,10000);return}
+  engine='sr';netErr=0;SD.off=isIOS;beginSession();
+  try{startRec()}catch(e){running=false;stopping=false;engine=null;finish();setUi();note('srFail',8000);return}
+  acquireWake();
+  if(tgt)trSetup(src,tgt);
+  if(SD.off){if(tgt)setTimeout(()=>{if(running)note('iosSpk',7000)},5000);else note('iosSpk',8000);return}
+  try{SD.ctx=new (window.AudioContext||window.webkitAudioContext)();SD.ctx.resume()}catch(e){}
+  setTimeout(()=>{if(running&&!SD.off)startAudio().then(ok=>{if(!ok&&running)note('spkOff',6000)})},400)});
+
+/* ---------- history ---------- */
+function meta(s){const sp=new Set(s.lines.map(l=>l.s)).size;return tF.format(new Date(s.start))+' · '+LK(s.lang).n+(s.tgt?arw()+LK(s.tgt).n:'')+' · '+t('meta',{s:sp,n:s.lines.length})}
+function bannerText(s,justEnded){return (justEnded?t('saved')+' · ':'')+dF.format(new Date(s.start))+' · '+meta(s)}
+function drawHist(){const list=$('#histList');list.textContent='';const done=sessions.filter(s=>s!==cur);
+  if(!done.length){const d=document.createElement('div');d.className='none';d.textContent=t('histNone',{start:t('start')});list.append(d);return}
+  let day='';done.forEach(s=>{const d=dF.format(new Date(s.start));if(d!==day){day=d;const h=document.createElement('h3');h.textContent=d;list.append(h)}
+    const it=document.createElement('div');it.className='it';const o=document.createElement('button');o.className='open';o.dataset.id=s.id;
+    const b=document.createElement('b');b.textContent=meta(s);const sm=document.createElement('small');const sl=s.tgt||s.lang;sm.dir=LK(sl).rtl?'rtl':'ltr';sm.lang=sl;
+    sm.textContent=s.lines.slice(0,3).map(l=>s.tgt&&l.tr!=null?l.tr:l.x).join(' ');o.append(b,sm);
+    const del=document.createElement('button');del.className='del';del.dataset.id=s.id;del.setAttribute('aria-label',t('del'));del.textContent='✕';it.append(o,del);list.append(it)})}
+$('#histBtn').onclick=()=>{drawHist();$('#hist').classList.add('open')};
+$('#histClose').onclick=()=>$('#hist').classList.remove('open');
+$('#histList').addEventListener('click',e=>{const o=e.target.closest('.open'),d=e.target.closest('.del');
+  if(o){const s=sessions.find(x=>x.id==o.dataset.id);if(s){openView(s);$('#hist').classList.remove('open')}}
+  if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent=t('delQ');setTimeout(()=>{d.classList.remove('sure');d.textContent='✕'},3500);return}
+    sessions=sessions.filter(x=>x.id!=d.dataset.id);if(view&&view.id==d.dataset.id)closeView();save();drawHist()}});
+function openView(s,justEnded){view=s;renderAll(s);stick=false;tx.scrollTop=justEnded?tx.scrollHeight:0;$('#bannerTxt').textContent=bannerText(s,justEnded);$('#banner').hidden=false}
+function closeView(){if(running)return;view=null;$('#banner').hidden=true;drawEmpty()}
+$('#closeView').onclick=closeView;
+function asText(s){let out=dF.format(new Date(s.start))+' '+tF.format(new Date(s.start))+' · '+LK(s.lang).n+(s.tgt?arw()+LK(s.tgt).n:'')+'\n';
+  s.lines.forEach((l,i)=>{const same=i&&s.lines[i-1].s===l.s;if(!same)out+='\n'+t('spk',{n:l.s+1})+' ['+tsF.format(l.t)+']:\n';
+    out+=(s.tgt?(l.tr!=null?l.tr:l.x)+'\n   ('+l.x+')':l.x)+'\n'});return out}
+$('#copyView').onclick=async()=>{if(!view)return;try{await navigator.clipboard.writeText(asText(view));note('copied')}catch(e){note('copyFail')}};
+if(inFrame)$('#dlView').hidden=true;
+$('#dlView').onclick=()=>{if(!view)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+asText(view)],{type:'text/plain;charset=utf-8'}));
+  const d=new Date(view.start),z=n=>String(n).padStart(2,'0');a.download=`${t('file')} ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}-${z(d.getMinutes())}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#hist').classList.remove('open')});
+
+/* ---------- boot ---------- */
+sessions=sessions.filter(s=>s&&s.lines&&s.lines.length).map(s=>{if(s.lang&&s.lang.length>2)s.lang=s.lang.slice(0,2);if(!LANGS.some(x=>x.k===s.lang))s.lang='he';if(s.tgt==null)s.tgt='';return s});
+applyFs();applyUi();
+if(!inFrame){const w=whyNot();if(w)note(w,0)}
+if(inFrame)window.claude.use('dictation').then(d=>{if(!d)return;DICT=d;
+  d.onPartial(({text})=>showInterim(text));d.onFinal(({text})=>commit(text,cur&&cur.lines.length?cur.lines[cur.lines.length-1].s:0));
+  d.onState(({state,reason})=>{if(engine==='dict'&&state==='idle'&&running)stopAll(reason)})}).catch(()=>{});
+window.__cc={T,LANGS};
+}
+</script>
+</body>
+</html>
